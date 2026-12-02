@@ -1,0 +1,6 @@
+Accuracy: 10 of 10 cases matched the guides (Round 1: 10 of 10)
+Direction: 15 of 15 checks passed across FWD, RWD, AWD (Round 1: 15 of 15)
+Fuel: 5 of 5 matched my hand math (Round 1: 5 of 5)
+Cards: 4 of 4 display checks passed
+Offline demo: 20 of 20 runs with no errors (Round 1: 20 of 20)
+Bugs testing caught: none in this test plan (Round 1 already passed every check). Earlier browser check: cached forecast was labelled "Offline" while a fresh one was still downloading → label now says "updating…" and only says "Offline" when the download fails

@@ -1,0 +1,1 @@
+none in this test plan (Round 1 already passed every check). Earlier browser check: cached forecast was labelled "Offline" while a fresh one was still downloading → label now says "updating…" and only says "Offline" when the download fails

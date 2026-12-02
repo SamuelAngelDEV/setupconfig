@@ -1,0 +1,162 @@
+{
+  "1. All five cards > wing + adjustable suspension in heavy rain shows Tire, Alignment, Suspension, Wing, Fuel": {
+    "inputs": "RWD, wing + adjustable suspension, Heavy rain",
+    "output": "[\"tire\",\"alignment\",\"suspension\",\"wing\",\"fuel\"]",
+    "expected": "[\"tire\",\"alignment\",\"suspension\",\"wing\",\"fuel\"]"
+  },
+  "2. Card hiding > no wing → no Wing card": {
+    "inputs": "No adjustable wing, Heavy rain",
+    "output": "[\"tire\",\"alignment\",\"suspension\",\"fuel\"]",
+    "expected": "no \"wing\" card"
+  },
+  "2. Card hiding > no adjustable suspension → no Alignment or Suspension cards": {
+    "inputs": "Adjustable suspension off, Heavy rain",
+    "output": "[\"tire\",\"wing\",\"fuel\"]",
+    "expected": "[\"tire\",\"wing\",\"fuel\"]"
+  },
+  "3. Rule accuracy (10 cases) > [GRM/SS] FWD in the wet softens the front (driven) bar more: front 5→3, rear 5→4": {
+    "inputs": "FWD, bars 5/5, Damp",
+    "output": "front 3, rear 4",
+    "expected": "front 3, rear 4"
+  },
+  "3. Rule accuracy (10 cases) > [GRM/SS] RWD in the wet softens the rear (driven) bar more: front 5→4, rear 5→3": {
+    "inputs": "RWD, bars 5/5, Heavy",
+    "output": "front 4, rear 3",
+    "expected": "front 4, rear 3"
+  },
+  "3. Rule accuracy (10 cases) > [GRM/SS] AWD softens both bars by 1; a bar already at 1 stays at 1 with a note": {
+    "inputs": "AWD, bars 4/1, Damp",
+    "output": "{\"front\":\"3\",\"rear\":\"1\",\"note\":\"Rear bar is already at its softest setting (1).\"}",
+    "expected": "{\"front\":\"3\",\"rear\":\"1\",\"note\":\"Rear bar is already at its softest setting (1).\"}"
+  },
+  "3. Rule accuracy (10 cases) > [HPA] heavy rain camber −2.5° → −1.5° to −1.0°": {
+    "inputs": "Front camber −2.5°, Heavy",
+    "output": "−2.5° → −1.5° to −1.0°",
+    "expected": "−2.5° → −1.5° to −1.0°"
+  },
+  "3. Rule accuracy (10 cases) > [HPA] damp track keeps camber unchanged (change is for a very wet track)": {
+    "inputs": "Camber −2.5°/−2.0°, Damp",
+    "output": "{\"status\":\"KEEP\",\"front\":{\"label\":\"Front camber\",\"before\":\"−2.5°\"},\"why\":\"The 1–1.5° camber change is for a very wet track, not a damp one.\"}",
+    "expected": "KEEP, no \"after\" value, why mentions very wet track"
+  },
+  "3. Rule accuracy (10 cases) > [HPA] heavy rain never makes camber positive: −1.2° → −0.2° to 0.0°, +0.5° kept": {
+    "inputs": "Front −1.2°, rear +0.5°, Heavy",
+    "output": "{\"front\":\"−0.2° to 0.0°\",\"rear\":{\"label\":\"Rear camber\",\"before\":\"0.5°\"}}",
+    "expected": "{\"front\":\"−0.2° to 0.0°\",\"rear\":{\"label\":\"Rear camber\",\"before\":\"0.5°\"}}"
+  },
+  "3. Rule accuracy (10 cases) > [GRM/SS] springs soften only in heavy rain; damp says \"Keep normal\"": {
+    "inputs": "Springs, Heavy vs Damp",
+    "output": "{\"heavy\":\"Softer, only if heavy rain is certain all session\",\"damp\":\"Keep normal\"}",
+    "expected": "{\"heavy\":\"Softer, only if heavy rain is certain all session\",\"damp\":\"Keep normal\"}"
+  },
+  "3. Rule accuracy (10 cases) > [GRM/SS/PPT] wet tire card is CHECK and states the guides disagree": {
+    "inputs": "Cold 30 / hot 36 psi, Damp",
+    "output": "{\"status\":\"CHECK\",\"headline\":\"Start at 30 psi cold, check hot after 2–3 laps, target 36 psi\",\"detail\":\"The guides disagree. One says tires heat less in the wet, so plan for a smaller pressure rise; another says raise the cold pressure. Start from normal pressure, measure hot after the first few laps, and adjust toward the hot target.\"}",
+    "expected": "{\"status\":\"CHECK\",\"detail\":\"The guides disagree. One says tires heat less in the wet, so plan for a smaller pressure rise; another says raise the cold pressure. Start from normal pressure, measure hot after the first few laps, and adjust toward the hot target.\"}"
+  },
+  "3. Rule accuracy (10 cases) > [PPT] dry tire card is KEEP: \"Cold 30 psi, hot target 36 psi\"": {
+    "inputs": "Cold 30 / hot 36 psi, Dry",
+    "output": "KEEP: Cold 30 psi, hot target 36 psi",
+    "expected": "KEEP: Cold 30 psi, hot target 36 psi"
+  },
+  "3. Rule accuracy (10 cases) > [GRM/SS] wing: damp \"Increase from 8.0°\", heavy adds \"toward your max-downforce setting\"": {
+    "inputs": "Wing 8°, Damp vs Heavy",
+    "output": "{\"damp\":\"Increase from 8.0°\",\"heavy\":\"Increase from 8.0° toward your max-downforce setting\"}",
+    "expected": "{\"damp\":\"Increase from 8.0°\",\"heavy\":\"Increase from 8.0° toward your max-downforce setting\"}"
+  },
+  "4. Direction: dry → heavy for three cars > FWD: every changed setting moves the right way (softer bars/shocks, less negative camber, more wing)": {
+    "inputs": "FWD, bars 4/4, shocks 6, camber −3.0/−2.0, wing 8°, Dry → Heavy",
+    "output": "{\"dryAllKeep\":true,\"frontBarSofter\":true,\"rearBarSofter\":true,\"shocksSofter\":true,\"frontCamberLessNegative\":true,\"rearCamberLessNegative\":true,\"wingMore\":true}",
+    "expected": "all true"
+  },
+  "4. Direction: dry → heavy for three cars > RWD: every changed setting moves the right way (softer bars/shocks, less negative camber, more wing)": {
+    "inputs": "RWD, bars 4/4, shocks 6, camber −3.0/−2.0, wing 8°, Dry → Heavy",
+    "output": "{\"dryAllKeep\":true,\"frontBarSofter\":true,\"rearBarSofter\":true,\"shocksSofter\":true,\"frontCamberLessNegative\":true,\"rearCamberLessNegative\":true,\"wingMore\":true}",
+    "expected": "all true"
+  },
+  "4. Direction: dry → heavy for three cars > AWD: every changed setting moves the right way (softer bars/shocks, less negative camber, more wing)": {
+    "inputs": "AWD, bars 4/4, shocks 6, camber −3.0/−2.0, wing 8°, Dry → Heavy",
+    "output": "{\"dryAllKeep\":true,\"frontBarSofter\":true,\"rearBarSofter\":true,\"shocksSofter\":true,\"frontCamberLessNegative\":true,\"rearCamberLessNegative\":true,\"wingMore\":true}",
+    "expected": "all true"
+  },
+  "5. Fuel (hand-computed) > [CDA] 30 min, 90 s laps, 0.5 gal/lap → 20 laps, 11.0 gal": {
+    "inputs": "30 min, lap 90 s, 0.5 gal/lap",
+    "output": "{\"laps\":20,\"fuel\":11}",
+    "expected": "{\"laps\":20,\"fuel\":11}"
+  },
+  "5. Fuel (hand-computed) > [CDA] spec example: 35 min, 100 s laps, 0.45 gal/lap → \"21 laps + 2 extra × 0.45 gal = 10.4 gal\"": {
+    "inputs": "35 min, lap 100 s, 0.45 gal/lap",
+    "output": "21 laps + 2 extra × 0.45 gal = 10.4 gal",
+    "expected": "21 laps + 2 extra × 0.45 gal = 10.4 gal"
+  },
+  "5. Fuel (hand-computed) > [CDA] non-whole laps: 20 min, lap \"1:45.3\", 0.45 gal/lap → 12 laps, 6.3 gal": {
+    "inputs": "20 min, lap 1:45.3, 0.45 gal/lap",
+    "output": "{\"laps\":12,\"fuel\":6.3}",
+    "expected": "{\"laps\":12,\"fuel\":6.3}"
+  },
+  "5. Fuel (hand-computed) > [CDA] liters: 25 min, lap 2:03.5, 1.7 L/lap → 13 laps, 25.5 L": {
+    "inputs": "25 min, lap 2:03.5, 1.7 L/lap",
+    "output": "13 laps + 2 extra × 1.7 L = 25.5 L",
+    "expected": "13 laps + 2 extra × 1.7 L = 25.5 L"
+  },
+  "5. Fuel (hand-computed) > [CDA] round-up: 15 min, 95 s laps, 0.33 gal/lap → 10 laps, 4.0 gal": {
+    "inputs": "15 min, lap 95 s, 0.33 gal/lap",
+    "output": "{\"laps\":10,\"fuel\":4}",
+    "expected": "{\"laps\":10,\"fuel\":4}"
+  },
+  "6. Safety > baseline cold pressure below the manufacturer minimum → recommended cold = minimum": {
+    "inputs": "Cold 26 psi, minimum 29 psi, Dry",
+    "output": "{\"before\":\"26 psi\",\"after\":\"29 psi\",\"headline\":\"Cold 29 psi, hot target 36 psi\"}",
+    "expected": "{\"after\":\"29 psi\"}"
+  },
+  "6. Safety > [APP] slicks in damp or heavy rain show the slick safety banner; dry does not": {
+    "inputs": "Slick tires, Damp vs Dry",
+    "output": "{\"damp\":[\"Slicks have no tread to clear water. Check your series rules and use rain tires if you can.\"],\"dry\":0}",
+    "expected": "{\"damp\":[\"Slicks have no tread…\"],\"dry\":0}"
+  },
+  "7. Weather → condition classifier (app thresholds) > all hours 0 mm and 10 % → dry": {
+    "inputs": "0 mm/10%, 0 mm/20%",
+    "output": "dry",
+    "expected": "dry"
+  },
+  "7. Weather → condition classifier (app thresholds) > 0.09 mm and 39 % → dry (both just under)": {
+    "inputs": "0.09 mm/39%",
+    "output": "dry",
+    "expected": "dry"
+  },
+  "7. Weather → condition classifier (app thresholds) > 0.1 mm (at the dry limit) → damp": {
+    "inputs": "0.1 mm/10%",
+    "output": "damp",
+    "expected": "damp"
+  },
+  "7. Weather → condition classifier (app thresholds) > 0 mm but 40 % chance → damp": {
+    "inputs": "0 mm/40%",
+    "output": "damp",
+    "expected": "damp"
+  },
+  "7. Weather → condition classifier (app thresholds) > 2.5 mm and 70 % in one hour → heavy": {
+    "inputs": "0 mm/10%, 2.5 mm/70%",
+    "output": "heavy",
+    "expected": "heavy"
+  },
+  "7. Weather → condition classifier (app thresholds) > 3 mm but only 60 % → damp (not heavy)": {
+    "inputs": "3 mm/60%",
+    "output": "damp",
+    "expected": "damp"
+  },
+  "7. Weather → condition classifier (app thresholds) > no forecast hours → null (driver picks)": {
+    "inputs": "(none)",
+    "output": "null",
+    "expected": "null"
+  },
+  "7. Weather → condition classifier (app thresholds) > session window picks the hours that overlap the session": {
+    "inputs": "Start 14:30, 60 min",
+    "output": "[\"14:00\",\"15:00\"]",
+    "expected": "[\"14:00\",\"15:00\"]"
+  },
+  "8. Lap-time input > accepts \"1:45.3\" and \"105.3\", rejects bad input": {
+    "inputs": "\"1:45.3\", \"105.3\", \"1:75\", \"abc\", \"0\"",
+    "output": "[105.3,105.3,null,null,null]",
+    "expected": "[105.3,105.3,null,null,null]"
+  }
+}

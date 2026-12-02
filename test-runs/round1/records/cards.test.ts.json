@@ -1,0 +1,22 @@
+{
+  "Test 4: Card display > 1. Miata with a wing, Heavy → exactly 5 cards: Tire, Alignment, Suspension, Wing, Fuel": {
+    "inputs": "Miata + wing 8°, Heavy",
+    "output": "[\"Tire pressure\",\"Alignment\",\"Suspension\",\"Wing\",\"Fuel\"]",
+    "expected": "[\"Tire pressure\",\"Alignment\",\"Suspension\",\"Wing\",\"Fuel\"]"
+  },
+  "Test 4: Card display > 2. Miata (no wing), Heavy → 4 cards, no Wing card": {
+    "inputs": "Miata, no wing, Heavy",
+    "output": "[\"Tire pressure\",\"Alignment\",\"Suspension\",\"Fuel\"]",
+    "expected": "[\"Tire pressure\",\"Alignment\",\"Suspension\",\"Fuel\"]"
+  },
+  "Test 4: Card display > 3. Adjustable suspension = no → only Tire and Fuel (plus Wing if it has one)": {
+    "inputs": "Miata, adjustable suspension off, Heavy; with and without wing",
+    "output": "{\"noWing\":[\"Tire pressure\",\"Fuel\"],\"withWing\":[\"Tire pressure\",\"Wing\",\"Fuel\"]}",
+    "expected": "{\"noWing\":[\"Tire pressure\",\"Fuel\"],\"withWing\":[\"Tire pressure\",\"Wing\",\"Fuel\"]}"
+  },
+  "Test 4: Card display > 4. [App safety note] Slick tires + Heavy → slick-tire warning shown": {
+    "inputs": "Miata on slicks, Heavy",
+    "output": "[\"Slicks have no tread to clear water. Check your series rules and use rain tires if you can.\"]",
+    "expected": "a warning about slicks"
+  }
+}

@@ -2,24 +2,15 @@
 // Each test calls rec(...) with its inputs, the app's output and the expected
 // value, so `npm run test:report` can write TEST_RESULTS.md.
 
-import { afterAll, describe, expect, it } from 'vitest'
-import { writeFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { makeRecorder } from './testRecorder'
 import { computeSetup, fuelPlan } from './rules'
 import { classifyCondition, sessionHours, type HourWeather } from './classify'
 import { parseLapTime } from '../lib/parse'
 import type { Baseline, Condition, Drivetrain, SetupCard, TodayInput } from '../types'
 
 // ---- Recording for the report ----------------------------------------------
-type Rec = { inputs: string; output: string; expected: string }
-const records: Record<string, Rec> = {}
-function rec(inputs: string, output: unknown, expected: unknown) {
-  const name = expect.getState().currentTestName ?? 'unknown'
-  const show = (v: unknown) => (typeof v === 'string' ? v : JSON.stringify(v))
-  records[name] = { inputs, output: show(output), expected: show(expected) }
-}
-afterAll(() => {
-  if (process.env.TEST_REPORT_OUT) writeFileSync(process.env.TEST_REPORT_OUT, JSON.stringify(records, null, 2))
-})
+const rec = makeRecorder()
 
 // ---- Fixtures ---------------------------------------------------------------
 const baseline = (over: Partial<Baseline> = {}): Baseline => ({

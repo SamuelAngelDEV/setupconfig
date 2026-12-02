@@ -4,3 +4,7 @@ dev-dist
 *.local
 .vitest-results.json
 .vitest-records.json
+test-results
+playwright-report
+*.tsbuildinfo
+.claude/

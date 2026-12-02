@@ -30,7 +30,9 @@ Open the address it prints (usually http://localhost:5173).
 | `npm run build` | Type-check and build to `dist/` (includes the service worker) |
 | `npm run preview` | Serve the built `dist/` locally, to test the PWA and offline mode |
 | `npm test` | Run the rules-engine tests (Vitest) |
-| `npm run test:report` | Run the tests and write `TEST_RESULTS.md` (name, inputs, output, expected, PASS/FAIL) |
+| `npm run test:round -- 1` / `-- 2` | Run one round of the test plan: build, all Vitest tests, and the 20-run offline Playwright test (saved in `test-runs/`) |
+| `npm run test:report` | Write `TEST_RESULTS.md` from the saved Round 1 and Round 2 results |
+| `npm run test:e2e` | Only the offline Playwright test (run `npm run build` first; needs `npx playwright install chromium` once) |
 
 ### Testing offline
 
@@ -61,16 +63,6 @@ git push -u origin main
 ```
 
 4. Watch the **Actions** tab. When it's green, the site is at `https://<your-user>.github.io/<repo>/`.
-
-Before your first push, set your own git name/email for this repo (a placeholder identity was used for the local commits; see DECISIONS.md):
-
-```powershell
-git config user.name "Your Name"
-```
-
-```powershell
-git config user.email "you@example.com"
-```
 
 ## How it is organised
 

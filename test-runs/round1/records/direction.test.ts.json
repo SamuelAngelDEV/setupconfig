@@ -1,0 +1,77 @@
+{
+  "Test 2: Direction, FWD, Dry vs Heavy > FWD: sway bars softer or equal, driven end softened at least as much": {
+    "inputs": "FWD, bars 4/3",
+    "output": "{\"dry\":{\"f\":4,\"r\":3},\"heavy\":{\"f\":2,\"r\":2},\"neverStiffer\":true,\"drivenEndAtLeastAsMuch\":true}",
+    "expected": "neverStiffer and drivenEndAtLeastAsMuch both true"
+  },
+  "Test 2: Direction, FWD, Dry vs Heavy > FWD: shocks softer": {
+    "inputs": "FWD, shocks 8",
+    "output": "{\"dry\":8,\"heavy\":6}",
+    "expected": "heavy < dry"
+  },
+  "Test 2: Direction, FWD, Dry vs Heavy > FWD: camber less negative but never positive": {
+    "inputs": "FWD, camber −2.5/−2.0",
+    "output": "{\"dry\":[-2.5,-2],\"heavy\":[[-1.5,-1],[-1,-0.5]]}",
+    "expected": "every heavy value > dry value and ≤ 0"
+  },
+  "Test 2: Direction, FWD, Dry vs Heavy > FWD: wing angle goes up": {
+    "inputs": "FWD, wing 8°",
+    "output": "{\"dry\":{\"label\":\"Wing angle\",\"before\":\"8.0°\"},\"heavy\":{\"label\":\"Wing angle\",\"before\":\"8.0°\",\"after\":\"More, toward your max-downforce setting\"},\"headline\":\"Increase from 8.0° toward your max-downforce setting\"}",
+    "expected": "dry kept at 8°; heavy CHANGE \"Increase from 8.0°…\", after \"More…\""
+  },
+  "Test 2: Direction, FWD, Dry vs Heavy > FWD: tire pressure never below the minimum (26 psi)": {
+    "inputs": "FWD, cold 30, min 26",
+    "output": "{\"dry\":30,\"heavy\":30}",
+    "expected": "both ≥ 26"
+  },
+  "Test 2: Direction, RWD, Dry vs Heavy > RWD: sway bars softer or equal, driven end softened at least as much": {
+    "inputs": "RWD, bars 4/3",
+    "output": "{\"dry\":{\"f\":4,\"r\":3},\"heavy\":{\"f\":3,\"r\":1},\"neverStiffer\":true,\"drivenEndAtLeastAsMuch\":true}",
+    "expected": "neverStiffer and drivenEndAtLeastAsMuch both true"
+  },
+  "Test 2: Direction, RWD, Dry vs Heavy > RWD: shocks softer": {
+    "inputs": "RWD, shocks 8",
+    "output": "{\"dry\":8,\"heavy\":6}",
+    "expected": "heavy < dry"
+  },
+  "Test 2: Direction, RWD, Dry vs Heavy > RWD: camber less negative but never positive": {
+    "inputs": "RWD, camber −2.5/−2.0",
+    "output": "{\"dry\":[-2.5,-2],\"heavy\":[[-1.5,-1],[-1,-0.5]]}",
+    "expected": "every heavy value > dry value and ≤ 0"
+  },
+  "Test 2: Direction, RWD, Dry vs Heavy > RWD: wing angle goes up": {
+    "inputs": "RWD, wing 8°",
+    "output": "{\"dry\":{\"label\":\"Wing angle\",\"before\":\"8.0°\"},\"heavy\":{\"label\":\"Wing angle\",\"before\":\"8.0°\",\"after\":\"More, toward your max-downforce setting\"},\"headline\":\"Increase from 8.0° toward your max-downforce setting\"}",
+    "expected": "dry kept at 8°; heavy CHANGE \"Increase from 8.0°…\", after \"More…\""
+  },
+  "Test 2: Direction, RWD, Dry vs Heavy > RWD: tire pressure never below the minimum (26 psi)": {
+    "inputs": "RWD, cold 30, min 26",
+    "output": "{\"dry\":30,\"heavy\":30}",
+    "expected": "both ≥ 26"
+  },
+  "Test 2: Direction, AWD, Dry vs Heavy > AWD: sway bars softer or equal, driven end softened at least as much": {
+    "inputs": "AWD, bars 4/3",
+    "output": "{\"dry\":{\"f\":4,\"r\":3},\"heavy\":{\"f\":3,\"r\":2},\"neverStiffer\":true,\"drivenEndAtLeastAsMuch\":true}",
+    "expected": "neverStiffer and drivenEndAtLeastAsMuch both true"
+  },
+  "Test 2: Direction, AWD, Dry vs Heavy > AWD: shocks softer": {
+    "inputs": "AWD, shocks 8",
+    "output": "{\"dry\":8,\"heavy\":6}",
+    "expected": "heavy < dry"
+  },
+  "Test 2: Direction, AWD, Dry vs Heavy > AWD: camber less negative but never positive": {
+    "inputs": "AWD, camber −2.5/−2.0",
+    "output": "{\"dry\":[-2.5,-2],\"heavy\":[[-1.5,-1],[-1,-0.5]]}",
+    "expected": "every heavy value > dry value and ≤ 0"
+  },
+  "Test 2: Direction, AWD, Dry vs Heavy > AWD: wing angle goes up": {
+    "inputs": "AWD, wing 8°",
+    "output": "{\"dry\":{\"label\":\"Wing angle\",\"before\":\"8.0°\"},\"heavy\":{\"label\":\"Wing angle\",\"before\":\"8.0°\",\"after\":\"More, toward your max-downforce setting\"},\"headline\":\"Increase from 8.0° toward your max-downforce setting\"}",
+    "expected": "dry kept at 8°; heavy CHANGE \"Increase from 8.0°…\", after \"More…\""
+  },
+  "Test 2: Direction, AWD, Dry vs Heavy > AWD: tire pressure never below the minimum (26 psi)": {
+    "inputs": "AWD, cold 30, min 26",
+    "output": "{\"dry\":30,\"heavy\":30}",
+    "expected": "both ≥ 26"
+  }
+}

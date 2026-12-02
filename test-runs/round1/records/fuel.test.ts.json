@@ -1,0 +1,27 @@
+{
+  "Test 3: Fuel [Coach Dave Academy] > 1. 20 min, 1:45.0, 0.30 gal → 4.2 gal": {
+    "inputs": "20 min, lap 1:45.0, 0.3 gal/lap",
+    "output": "4.2 gal",
+    "expected": "4.2 gal"
+  },
+  "Test 3: Fuel [Coach Dave Academy] > 2. 30 min, 2:00.0, 0.50 gal → 8.5 gal (whole laps)": {
+    "inputs": "30 min, lap 2:00.0, 0.5 gal/lap",
+    "output": "8.5 gal",
+    "expected": "8.5 gal"
+  },
+  "Test 3: Fuel [Coach Dave Academy] > 3. 25 min, 1:32.5, 0.42 gal → 8.0 gal (round up)": {
+    "inputs": "25 min, lap 1:32.5, 0.42 gal/lap",
+    "output": "8.0 gal",
+    "expected": "8.0 gal"
+  },
+  "Test 3: Fuel [Coach Dave Academy] > 4. 15 min, 1:10.0, 1.6 L → 24.0 L": {
+    "inputs": "15 min, lap 1:10.0, 1.6 L/lap",
+    "output": "24.0 L",
+    "expected": "24.0 L"
+  },
+  "Test 3: Fuel [Coach Dave Academy] > 5. 45 min, 2:15.4, 2.2 L → 48.4 L (floating-point trap)": {
+    "inputs": "45 min, lap 2:15.4, 2.2 L/lap",
+    "output": "48.4 L",
+    "expected": "48.4 L"
+  }
+}

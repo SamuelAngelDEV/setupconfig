@@ -1,0 +1,52 @@
+{
+  "Test 1: Rule accuracy > 1. [HP Academy] Miata, Heavy rain: camber front −2.5 → −1.5 to −1.0, rear −2.0 → −1.0 to −0.5": {
+    "inputs": "RWD Miata, camber −2.5/−2.0, Heavy",
+    "output": "{\"front\":[-1.5,-1],\"rear\":[-1,-0.5]}",
+    "expected": "{\"front\":[-1.5,-1],\"rear\":[-1,-0.5]}"
+  },
+  "Test 1: Rule accuracy > 2. [GRM / Suspension Secrets] FWD, Damp: front bar 4 → 2, rear bar 3 → 2": {
+    "inputs": "FWD, bars 4/3, Damp",
+    "output": "{\"front\":2,\"rear\":2}",
+    "expected": "{\"front\":2,\"rear\":2}"
+  },
+  "Test 1: Rule accuracy > 3. [GRM / Suspension Secrets] RWD, Damp: rear bar 3 → 1, front bar 4 → 3": {
+    "inputs": "RWD, bars 4/3, Damp",
+    "output": "{\"front\":3,\"rear\":1}",
+    "expected": "{\"front\":3,\"rear\":1}"
+  },
+  "Test 1: Rule accuracy > 4. [GRM / Suspension Secrets] AWD, Damp: front 4 → 3, rear 3 → 2": {
+    "inputs": "AWD, bars 4/3, Damp",
+    "output": "{\"front\":3,\"rear\":2}",
+    "expected": "{\"front\":3,\"rear\":2}"
+  },
+  "Test 1: Rule accuracy > 5. [HP Academy] Miata, Damp: camber unchanged −2.5 / −2.0, status KEEP": {
+    "inputs": "RWD Miata, camber −2.5/−2.0, Damp",
+    "output": "{\"status\":\"KEEP\",\"front\":-2.5,\"rear\":-2,\"changed\":false}",
+    "expected": "{\"status\":\"KEEP\",\"front\":-2.5,\"rear\":-2,\"changed\":false}"
+  },
+  "Test 1: Rule accuracy > 6. [GRM / Suspension Secrets] springs: Damp \"keep normal\", Heavy \"softer, only if heavy rain is certain\"": {
+    "inputs": "RWD Miata, Damp vs Heavy",
+    "output": "{\"damp\":\"keep normal\",\"heavy\":\"softer, only if heavy rain is certain all session\"}",
+    "expected": "{\"damp\":\"keep normal\",\"heavy\":\"softer, only if heavy rain is certain…\"}"
+  },
+  "Test 1: Rule accuracy > 7. [GRM / SS / Performance Plus Tire] Heavy: tire CHECK, cold 30 psi, guides disagree, check after 2–3 laps": {
+    "inputs": "RWD Miata, cold 30 / hot 36 / min 26, Heavy",
+    "output": "{\"status\":\"CHECK\",\"cold\":30,\"saysDisagree\":true,\"saysCheck2to3Laps\":true}",
+    "expected": "{\"status\":\"CHECK\",\"cold\":30,\"saysDisagree\":true,\"saysCheck2to3Laps\":true}"
+  },
+  "Test 1: Rule accuracy > 8. [Performance Plus Tire] Dry: tire KEEP, cold 30, hot target 36, mentions 4–12 psi rise": {
+    "inputs": "RWD Miata, cold 30 / hot 36, Dry",
+    "output": "{\"status\":\"KEEP\",\"cold\":30,\"hot\":36,\"mentions4to12\":true}",
+    "expected": "{\"status\":\"KEEP\",\"cold\":30,\"hot\":36,\"mentions4to12\":true}"
+  },
+  "Test 1: Rule accuracy > 9. [GRM / Suspension Secrets] wing 8°: Dry KEEP 8°, Heavy CHANGE \"increase from 8°\"": {
+    "inputs": "Miata + wing 8°, Dry vs Heavy",
+    "output": "{\"dry\":{\"status\":\"KEEP\",\"angle\":8},\"heavy\":{\"status\":\"CHANGE\",\"increaseFrom8\":true}}",
+    "expected": "{\"dry\":{\"status\":\"KEEP\",\"angle\":8},\"heavy\":{\"status\":\"CHANGE\",\"increaseFrom8\":true}}"
+  },
+  "Test 1: Rule accuracy > 10. [Safety rule] cold 24 psi below the 26 minimum, Dry: recommended cold = 26 psi, note shown": {
+    "inputs": "Cold 24, minimum 26, Dry",
+    "output": "{\"recommended\":26,\"noteShown\":true,\"neverBelowMin\":true}",
+    "expected": "{\"recommended\":26,\"noteShown\":true,\"neverBelowMin\":true}"
+  }
+}

@@ -38,5 +38,5 @@ Choices made while building SetupConfig where the spec left room for interpretat
 19. **Storage:** one localStorage key for app state, one for the last forecast, and one per vPIC response. Every call is wrapped in try/catch; if storage is blocked, the app still works for the session.
 20. **NHTSA vPIC** responses are cached in localStorage and also by the service worker (CacheFirst). Offline with nothing cached, make and model become free-text fields.
 21. **Base path:** `vite.config.ts` reads `BASE_PATH`; the GitHub workflow sets it to `/<repo-name>/`. Locally it is `/`.
-22. **Placeholder git identity.** No git user was configured on this computer, so the local commits use `Samuel Angel <setupconfig@localhost>` (set only for this repo). Change it before pushing (see README).
+22. **Git identity.** Commits use your GitHub no-reply address (`SamuelAngelDEV@users.noreply.github.com`), so your personal email is never published.
 23. **Node 24 in CI**, the current LTS line; development used Node 26.
