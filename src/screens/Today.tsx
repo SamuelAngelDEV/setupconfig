@@ -200,7 +200,13 @@ function WeatherCard({ state, update, weather }: { state: AppState; update: Upda
       )}
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-        <span>{fromCache ? <span className="font-semibold text-check">Offline · Forecast from {fetched}</span> : `Updated ${fetched}`}</span>
+        <span>
+          {!fromCache
+            ? `Updated ${fetched}`
+            : error
+              ? <span className="font-semibold text-check">{error === 'offline' ? 'Offline · ' : ''}Forecast from {fetched}</span>
+              : `Forecast from ${fetched}${loading ? ' · updating…' : ''}`}
+        </span>
         <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="underline">Weather data by Open-Meteo.com</a>
       </div>
     </Panel>
