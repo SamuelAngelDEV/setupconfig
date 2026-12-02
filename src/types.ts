@@ -65,6 +65,8 @@ export interface CarSpec {
   notes?: string[]
   /** 'database' = from src/data/cars.ts; 'user' = typed in by the driver. */
   origin: 'database' | 'user'
+  /** Fields the driver filled in themselves (shown with an "Entered by you" tag). */
+  userFields?: SpecField[]
 }
 
 /** The driver's own normal dry setup. */
