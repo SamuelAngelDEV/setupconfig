@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { CARS, carDisplayName, carSearchText } from '../data/cars'
-import { emptyBaseline, type AppState } from '../lib/state'
+import { emptyBaseline, stockBaseline, type AppState } from '../lib/state'
 import { getMakes, getModels } from '../lib/vpic'
 import { toNumber } from '../lib/parse'
 import { validateBaseline } from '../lib/validate'
@@ -394,6 +394,21 @@ function BaselineEditor({ car, state, update, onDone }: { car: CarSpec; state: A
     setB((p) => ({ ...p, [k]: toNumber(v) }))
   }
   const placard = car.factoryColdPsi.front ?? car.factoryColdPsi.rear
+  const stockColdKnown = stockBaseline(car).coldKnown
+  const [stockApplied, setStockApplied] = useState(false)
+
+  const applyStock = () => {
+    const { baseline } = stockBaseline(car)
+    setB(baseline)
+    setText({
+      coldPsi: baseline.coldPsi === null ? '' : String(baseline.coldPsi),
+      hotPsi: baseline.hotPsi === null ? '' : String(baseline.hotPsi),
+      minPsi: baseline.minPsi === null ? '' : String(baseline.minPsi),
+      frontCamber: '', rearCamber: '', frontBar: '', rearBar: '', shockClicks: '', wingAngle: '',
+    })
+    setShowErrors(false)
+    setStockApplied(true)
+  }
 
   const save = () => {
     setShowErrors(true)
@@ -404,6 +419,26 @@ function BaselineEditor({ car, state, update, onDone }: { car: CarSpec; state: A
 
   return (
     <Screen title="My baseline" subtitle={`${carDisplayName(car)} · your normal dry setup`} action={<Button kind="ghost" onClick={onDone}>Cancel</Button>}>
+      {/* One-tap preset for a completely stock car. */}
+      <Panel className="mb-4 border-accent/40 bg-accent/5">
+        <div className="flex items-start gap-3">
+          <span className="text-2xl" aria-hidden>🏭</span>
+          <div className="flex-1">
+            <h2 className="font-bold">Car is fully stock?</h2>
+            <p className="mt-0.5 text-sm text-muted">
+              Fills street tires, factory tire pressure{stockColdKnown ? '' : ' (you add the one number from your door placard)'}, and no suspension or aero changes. You can still tweak anything below.
+            </p>
+            {stockApplied ? (
+              <p className="mt-2 text-sm font-semibold text-accent">
+                ✓ Stock settings applied{stockColdKnown ? ' — just tap Save baseline.' : '. Add your cold pressure below, then Save.'}
+              </p>
+            ) : (
+              <Button kind="secondary" className="mt-2" onClick={applyStock}>Use factory stock setup</Button>
+            )}
+          </div>
+        </div>
+      </Panel>
+
       <Panel className="mb-4">
         <Select label="Tire type" value={b.tireType} onChange={(v) => setB((p) => ({ ...p, tireType: v as TireType }))} options={Object.entries(TIRE_TYPE_LABELS).map(([value, label]) => ({ value, label }))} />
         <Field label="Cold tire pressure" suffix="psi" value={text.coldPsi} onChange={num('coldPsi')} error={err('coldPsi')} hint="What you set in the pits before going out." />

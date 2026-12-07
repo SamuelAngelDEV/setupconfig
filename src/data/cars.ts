@@ -10,6 +10,10 @@
 // figure stays visible in the code.
 //
 // These specs are DISPLAY ONLY. No setup rule reads them.
+//
+// Factory cold tire pressures (factoryColdPsi) are the published door-placard /
+// owner's-manual value for the OE tire size, linked to their own source. They can
+// vary by tire size/trim, so the app always tells drivers to confirm their placard.
 
 import type { CarSpec } from '../types'
 
@@ -59,6 +63,25 @@ const HYUNDAI_ELANTRA_2024 = 'https://www.hyundainews.com/assets/documents/origi
 const TOYOTA_GRC_2022 = 'https://pressroom.toyota.com/first-ever-gr-corolla-rockets-out-this-fall/'
 const MITSU_EVO_2008 = 'https://media.mitsubishicars.com/en-US/releases/2008-lancer-evolution-press-kit'
 
+// Factory COLD tire-pressure sources (door-placard / owner's-manual / tire-data
+// references). These are distinct from the spec-sheet sources above: a placard
+// value for the OE tire size, which drivers should still confirm on their own
+// door jamb. Used to prefill the "fully stock" baseline and shown on the spec sheet.
+const PSI_MIATA_NB = 'https://www.wheelssize.com/tire-pressure/mazda/mx-5-miata/'
+const PSI_MIATA_NC = 'https://tirepressure.com/2006-mazda-mx-5-miata-tire-pressure'
+const PSI_MIATA_ND = 'https://www.mazdausa.com/static/manuals/2020/mx5/contents/10020109.html'
+const PSI_GR86 = 'https://vehicle.firestonecompleteautocare.com/toyota/gr86/2022/tires/'
+const PSI_CTR = 'https://techinfo.honda.com/rjanisis/pubs/OM/AH/AT402525IOM/enu/details/131271047-16992.html'
+const PSI_S2000 = 'https://www.manualowl.com/am/Honda/2006-S2000/Manual/7034?page=159'
+const PSI_C8 = 'https://tirepressure.com/2020-chevrolet-corvette-tire-pressure'
+const PSI_GT4 = 'https://static.nhtsa.gov/odi/tsbs/2022/MC-10225853-0001.pdf'
+const PSI_GT3 = 'https://static.nhtsa.gov/odi/tsbs/2025/MC-11021397-0001.pdf'
+const PSI_NISSAN_Z = 'https://vehicle.firestonecompleteautocare.com/nissan/z/2023/'
+const PSI_WRX = 'https://vehicle.firestonecompleteautocare.com/subaru/wrx/2022/tires'
+const PSI_GTI = 'https://tirepressure.com/2022-volkswagen-gti-tire-pressure'
+const PSI_ELANTRA_N = 'https://vehicle.firestonecompleteautocare.com/hyundai/elantra-n/2022/tires'
+const PSI_GRC = 'https://vehicle.firestonecompleteautocare.com/toyota/gr-corolla/2023'
+
 export const CARS: CarSpec[] = [
   {
     id: 'mazda-mx5-na', make: 'Mazda', model: 'MX-5 Miata', generation: 'NA', years: '1990–1997',
@@ -71,9 +94,9 @@ export const CARS: CarSpec[] = [
     curbWeightLb: 2447, frontWeightPct: 50, drivetrain: 'RWD',
     lengthIn: 155.3, widthIn: 66.1, heightIn: 48.3, wheelbaseIn: 89.2, frontTrackIn: 55.7, rearTrackIn: 56.7,
     powerHp: 142, torqueLbFt: 125,
-    factoryTireSize: { front: 'P205/45WR16', rear: 'P205/45WR16' }, factoryColdPsi: NONE, hasFactoryWing: null,
-    sources: src(MAZDA_NB_2004, ['curbWeightLb', 'frontWeightPct', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize']),
-    notes: ['Figures are for the 2004 model year (Mazda 2004 technical specifications).'],
+    factoryTireSize: { front: 'P205/45WR16', rear: 'P205/45WR16' }, factoryColdPsi: { front: 29, rear: 29 }, hasFactoryWing: null,
+    sources: { ...src(MAZDA_NB_2004, ['curbWeightLb', 'frontWeightPct', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize']), ...src(PSI_MIATA_NB, ['factoryColdPsi']) },
+    notes: ['Figures are for the 2004 model year (Mazda 2004 technical specifications).', 'Cold pressure 29 psi is the door-placard value for the 205/45R16 size; other NB wheel/tire sizes differ, so confirm your door jamb.'],
     origin: 'database',
   },
   {
@@ -82,9 +105,9 @@ export const CARS: CarSpec[] = [
     curbWeightLb: 2498, frontWeightPct: 52, drivetrain: 'RWD',
     lengthIn: 157.3, widthIn: 67.7, heightIn: 49.0, wheelbaseIn: 91.7, frontTrackIn: 58.7, rearTrackIn: 58.9,
     powerHp: 170, torqueLbFt: 140,
-    factoryTireSize: { front: 'P205/45R17', rear: 'P205/45R17' }, factoryColdPsi: NONE, hasFactoryWing: null,
-    sources: src(MAZDA_NC_2006, ['curbWeightLb', 'frontWeightPct', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize']),
-    notes: ['Figures are for the 2006 model year (Mazda 2006 technical specifications).'],
+    factoryTireSize: { front: 'P205/45R17', rear: 'P205/45R17' }, factoryColdPsi: { front: 29, rear: 29 }, hasFactoryWing: null,
+    sources: { ...src(MAZDA_NC_2006, ['curbWeightLb', 'frontWeightPct', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize']), ...src(PSI_MIATA_NC, ['factoryColdPsi']) },
+    notes: ['Figures are for the 2006 model year (Mazda 2006 technical specifications).', 'Cold pressure 29 psi (front/rear) is the factory door-placard value; confirm your door jamb.'],
     origin: 'database',
   },
   {
@@ -95,8 +118,8 @@ export const CARS: CarSpec[] = [
     powerHp: 181, torqueLbFt: 151,
     factoryTireSize: { front: 'P205/45R17', rear: 'P205/45R17' }, factoryColdPsi: { front: 29, rear: 29 },
     hasFactoryWing: false,
-    sources: src(MAZDA_ND_2024, ['curbWeightLb', 'frontWeightPct', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize', 'factoryColdPsi', 'hasFactoryWing']),
-    notes: ['Figures are from the Mazda 2024 MX-5 spec deck. The Club has a port-installed rear lip spoiler, not a wing.'],
+    sources: { ...src(MAZDA_ND_2024, ['curbWeightLb', 'frontWeightPct', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize', 'hasFactoryWing']), ...src(PSI_MIATA_ND, ['factoryColdPsi']) },
+    notes: ['Figures are from the Mazda 2024 MX-5 spec deck. The Club has a port-installed rear lip spoiler, not a wing.', 'Cold pressure 29 psi (front/rear) is the Mazda owner\'s-manual placard value; confirm your door jamb.'],
     origin: 'database',
   },
   {
@@ -105,9 +128,9 @@ export const CARS: CarSpec[] = [
     curbWeightLb: 2864, frontWeightPct: null, drivetrain: 'RWD',
     lengthIn: 167.9, widthIn: 69.9, heightIn: 51.6, wheelbaseIn: 101.4, frontTrackIn: 59.8, rearTrackIn: 61.0,
     powerHp: 228, torqueLbFt: 184,
-    factoryTireSize: { front: '215/40R18', rear: '215/40R18' }, factoryColdPsi: NONE, hasFactoryWing: null,
-    sources: src(SUBARU_BRZ_2023, ['curbWeightLb', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize']),
-    notes: ['Figures are from the Subaru 2023 BRZ spec sheet. GR86 trims may differ slightly.'],
+    factoryTireSize: { front: '215/40R18', rear: '215/40R18' }, factoryColdPsi: { front: 35, rear: 35 }, hasFactoryWing: null,
+    sources: { ...src(SUBARU_BRZ_2023, ['curbWeightLb', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize']), ...src(PSI_GR86, ['factoryColdPsi']) },
+    notes: ['Figures are from the Subaru 2023 BRZ spec sheet. GR86 trims may differ slightly.', 'Cold pressure 35 psi (front/rear) is the factory door-placard value for the OE 17"/18" tires; confirm your door jamb.'],
     origin: 'database',
   },
   {
@@ -116,9 +139,9 @@ export const CARS: CarSpec[] = [
     curbWeightLb: 3188, frontWeightPct: 62, drivetrain: 'FWD',
     lengthIn: 180.9, widthIn: 74.4, heightIn: 55.4, wheelbaseIn: 107.7, frontTrackIn: 64.0, rearTrackIn: 63.5,
     powerHp: 315, torqueLbFt: 310,
-    factoryTireSize: { front: '265/30ZR19', rear: '265/30ZR19' }, factoryColdPsi: NONE, hasFactoryWing: true,
-    sources: src(HONDA_CTR_2024, ['curbWeightLb', 'frontWeightPct', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize', 'hasFactoryWing']),
-    notes: ['Honda lists a "Gloss Black Wing Spoiler" as standard (fixed, not adjustable).'],
+    factoryTireSize: { front: '265/30ZR19', rear: '265/30ZR19' }, factoryColdPsi: { front: 35, rear: 33 }, hasFactoryWing: true,
+    sources: { ...src(HONDA_CTR_2024, ['curbWeightLb', 'frontWeightPct', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize', 'hasFactoryWing']), ...src(PSI_CTR, ['factoryColdPsi']) },
+    notes: ['Honda lists a "Gloss Black Wing Spoiler" as standard (fixed, not adjustable).', 'Cold pressure 35 psi front / 33 psi rear is from Honda\'s owner\'s-manual data for the OE 265/30ZR19; confirm your door jamb.'],
     origin: 'database',
   },
   {
@@ -127,8 +150,8 @@ export const CARS: CarSpec[] = [
     curbWeightLb: 2855, frontWeightPct: 50, drivetrain: 'RWD',
     lengthIn: 162.2, widthIn: 68.9, heightIn: 50.0, wheelbaseIn: 94.5, frontTrackIn: 57.9, rearTrackIn: 59.4,
     powerHp: 237, torqueLbFt: 162,
-    factoryTireSize: { front: 'P215/45R17', rear: 'P245/40R17' }, factoryColdPsi: NONE, hasFactoryWing: null,
-    sources: src(HONDA_S2000_2006, ['curbWeightLb', 'frontWeightPct', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize']),
+    factoryTireSize: { front: 'P215/45R17', rear: 'P245/40R17' }, factoryColdPsi: { front: 32, rear: 32 }, hasFactoryWing: null,
+    sources: { ...src(HONDA_S2000_2006, ['curbWeightLb', 'frontWeightPct', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize']), ...src(PSI_S2000, ['factoryColdPsi']) },
     notes: ['Figures are from Honda\'s 2006 S2000 specifications release.'],
     origin: 'database',
   },
@@ -152,7 +175,8 @@ export const CARS: CarSpec[] = [
     ...ALL_NULL,
     lengthIn: 182.3, widthIn: 76.1, heightIn: 48.6, wheelbaseIn: 107.2, frontTrackIn: 64.9, rearTrackIn: 62.4,
     powerHp: 490,
-    sources: src(CHEVY_C8_2024, [...DIMS, 'powerHp']),
+    factoryColdPsi: { front: 30, rear: 30 },
+    sources: { ...src(CHEVY_C8_2024, [...DIMS, 'powerHp']), ...src(PSI_C8, ['factoryColdPsi']) },
     notes: ['From Chevrolet\'s 2024 Corvette Stingray fact sheet. 490 hp is the base engine (495 hp with Z51 or Performance Exhaust). Curb weight, torque, drivetrain and tires are not on that sheet.'],
     origin: 'database',
   },
@@ -183,8 +207,8 @@ export const CARS: CarSpec[] = [
     curbWeightLb: kg(1420), frontWeightPct: null, drivetrain: 'RWD',
     lengthIn: mm(4456), widthIn: mm(1801), heightIn: mm(1269), wheelbaseIn: mm(2484), frontTrackIn: mm(1538), rearTrackIn: mm(1534),
     powerHp: kw(309), torqueLbFt: nm(420),
-    factoryTireSize: { front: '245/35ZR20', rear: '295/30ZR20' }, factoryColdPsi: NONE, hasFactoryWing: null,
-    sources: src(PORSCHE_GT4, ['curbWeightLb', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize']),
+    factoryTireSize: { front: '245/35ZR20', rear: '295/30ZR20' }, factoryColdPsi: { front: 29, rear: 33 }, hasFactoryWing: null,
+    sources: { ...src(PORSCHE_GT4, ['curbWeightLb', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize']), ...src(PSI_GT4, ['factoryColdPsi']) },
     notes: [
       'Porsche EU technical data, converted from metric: 1,420 kg DIN unladen weight, 309 kW, 420 Nm, 4,456/1,801/1,269 mm, wheelbase 2,484 mm, track 1,538/1,534 mm.',
       'DIN unladen weight is measured slightly differently from U.S. curb weight.',
@@ -197,8 +221,8 @@ export const CARS: CarSpec[] = [
     curbWeightLb: kg(1462), frontWeightPct: null, drivetrain: 'RWD',
     lengthIn: mm(4570), widthIn: mm(1852), heightIn: mm(1279), wheelbaseIn: mm(2457), frontTrackIn: mm(1601), rearTrackIn: mm(1553),
     powerHp: kw(375), torqueLbFt: nm(450),
-    factoryTireSize: { front: '255/35ZR20', rear: '315/30ZR21' }, factoryColdPsi: NONE, hasFactoryWing: null,
-    sources: src(PORSCHE_GT3, ['curbWeightLb', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize']),
+    factoryTireSize: { front: '255/35ZR20', rear: '315/30ZR21' }, factoryColdPsi: { front: 30, rear: 33 }, hasFactoryWing: null,
+    sources: { ...src(PORSCHE_GT3, ['curbWeightLb', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize']), ...src(PSI_GT3, ['factoryColdPsi']) },
     notes: [
       'Porsche EU technical data (MY S, 10/2024), converted from metric: 1,462 kg DIN unladen weight, 375 kW, 450 Nm, 4,570/1,852/1,279 mm, wheelbase 2,457 mm, track 1,601/1,553 mm.',
       'Earlier 992.1 cars differ slightly.',
@@ -211,8 +235,8 @@ export const CARS: CarSpec[] = [
     curbWeightLb: 3536, frontWeightPct: pct(1995, 3536), drivetrain: 'RWD',
     lengthIn: 172.4, widthIn: 72.6, heightIn: 51.8, wheelbaseIn: 100.4, frontTrackIn: 61.2, rearTrackIn: 61.6,
     powerHp: 400, torqueLbFt: 350,
-    factoryTireSize: { front: '255/40R19', rear: '275/35R19' }, factoryColdPsi: NONE, hasFactoryWing: false,
-    sources: src(NISSAN_Z_2023, ['curbWeightLb', 'frontWeightPct', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize', 'hasFactoryWing']),
+    factoryTireSize: { front: '255/40R19', rear: '275/35R19' }, factoryColdPsi: { front: 32, rear: 29 }, hasFactoryWing: false,
+    sources: { ...src(NISSAN_Z_2023, ['curbWeightLb', 'frontWeightPct', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize', 'hasFactoryWing']), ...src(PSI_NISSAN_Z, ['factoryColdPsi']) },
     notes: [
       'Nissan lists axle weights (front 1,995 lb, total 3,536 lb); the front % is calculated from those.',
       'Performance grade has a rear spoiler, not a wing.',
@@ -225,8 +249,8 @@ export const CARS: CarSpec[] = [
     curbWeightLb: 3320, frontWeightPct: null, drivetrain: 'AWD',
     lengthIn: 183.8, widthIn: 71.9, heightIn: 57.8, wheelbaseIn: 105.2, frontTrackIn: 61.4, rearTrackIn: 61.8,
     powerHp: 271, torqueLbFt: 258,
-    factoryTireSize: { front: '245/40R18', rear: '245/40R18' }, factoryColdPsi: NONE, hasFactoryWing: null,
-    sources: src(SUBARU_WRX_2022, ['curbWeightLb', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize']),
+    factoryTireSize: { front: '245/40R18', rear: '245/40R18' }, factoryColdPsi: { front: 33, rear: 32 }, hasFactoryWing: null,
+    sources: { ...src(SUBARU_WRX_2022, ['curbWeightLb', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize']), ...src(PSI_WRX, ['factoryColdPsi']) },
     origin: 'database',
   },
   {
@@ -235,8 +259,8 @@ export const CARS: CarSpec[] = [
     curbWeightLb: 3113, frontWeightPct: null, drivetrain: 'FWD',
     lengthIn: 168.8, widthIn: 70.4, heightIn: 57.6, wheelbaseIn: 103.6, frontTrackIn: 60.4, rearTrackIn: 59.6,
     powerHp: 241, torqueLbFt: 273,
-    factoryTireSize: { front: '225/40R18', rear: '225/40R18' }, factoryColdPsi: NONE, hasFactoryWing: null,
-    sources: src(VW_GTI_2022, ['curbWeightLb', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize']),
+    factoryTireSize: { front: '225/40R18', rear: '225/40R18' }, factoryColdPsi: { front: 39, rear: 39 }, hasFactoryWing: null,
+    sources: { ...src(VW_GTI_2022, ['curbWeightLb', 'drivetrain', ...DIMS, 'powerHp', 'torqueLbFt', 'factoryTireSize']), ...src(PSI_GTI, ['factoryColdPsi']) },
     notes: ['Curb weight is VW\'s NHTSA figure for the manual (automatic: 3,190 lb). 18-inch all-season tire is standard; 235/35R19 summer tires on 19-inch wheels are also listed.'],
     origin: 'database',
   },
@@ -245,7 +269,8 @@ export const CARS: CarSpec[] = [
     variant: '2024 model year',
     ...ALL_NULL,
     drivetrain: 'FWD', powerHp: 276, torqueLbFt: 289,
-    sources: src(HYUNDAI_ELANTRA_2024, ['drivetrain', 'powerHp', 'torqueLbFt']),
+    factoryColdPsi: { front: 35, rear: 33 },
+    sources: { ...src(HYUNDAI_ELANTRA_2024, ['drivetrain', 'powerHp', 'torqueLbFt']), ...src(PSI_ELANTRA_N, ['factoryColdPsi']) },
     notes: ['Only power, torque and drivetrain could be read cleanly from Hyundai\'s 2024 Elantra spec sheet; the N-specific dimension and weight columns did not extract reliably, so they are left empty.'],
     origin: 'database',
   },
@@ -254,8 +279,8 @@ export const CARS: CarSpec[] = [
     variant: 'Core grade (launch release)',
     ...ALL_NULL,
     curbWeightLb: 3252, wheelbaseIn: 103.9, powerHp: 300, torqueLbFt: 273,
-    factoryTireSize: { front: '235/40R18', rear: '235/40R18' }, hasFactoryWing: false,
-    sources: src(TOYOTA_GRC_2022, ['curbWeightLb', 'wheelbaseIn', 'powerHp', 'torqueLbFt', 'factoryTireSize', 'hasFactoryWing']),
+    factoryTireSize: { front: '235/40R18', rear: '235/40R18' }, factoryColdPsi: { front: 35, rear: 33 }, hasFactoryWing: false,
+    sources: { ...src(TOYOTA_GRC_2022, ['curbWeightLb', 'wheelbaseIn', 'powerHp', 'torqueLbFt', 'factoryTireSize', 'hasFactoryWing']), ...src(PSI_GRC, ['factoryColdPsi']) },
     notes: ['Toyota launch release (Sept 2022). Core has a rear lip spoiler, not a wing. Later model years list 295 lb-ft.'],
     origin: 'database',
   },
