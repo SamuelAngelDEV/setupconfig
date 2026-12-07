@@ -21,6 +21,9 @@ html {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+  /* Keep anything scrolled-to clear of the fixed bottom nav (~64px + safe
+     area) so controls near the bottom are never tucked under it. */
+  scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
 }
 body {
   margin: 0;

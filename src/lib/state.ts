@@ -67,6 +67,33 @@ export function emptyBaseline(car: CarSpec | null): Baseline {
   }
 }
 
+/**
+ * A ready-to-use baseline for a completely stock car, so the driver doesn't
+ * have to type anything. Facts about a stock car: street tires, nothing
+ * adjustable, no aftermarket wing. Tire pressure comes from the car's factory
+ * door-placard value when we have it; the hot target is a conservative +4 psi
+ * estimate (clearly editable), since there is no factory "hot" number.
+ * Returns the baseline plus whether the factory cold pressure was known.
+ */
+export function stockBaseline(car: CarSpec | null): { baseline: Baseline; coldKnown: boolean } {
+  const front = car?.factoryColdPsi.front ?? null
+  const rear = car?.factoryColdPsi.rear ?? null
+  const cold = front ?? rear
+  const coldKnown = cold !== null
+  return {
+    coldKnown,
+    baseline: {
+      tireType: 'street',
+      coldPsi: cold,
+      hotPsi: cold !== null ? cold + 4 : null,
+      minPsi: cold,
+      adjustableSuspension: false, frontCamber: null, rearCamber: null,
+      frontBar: null, rearBar: null, shockClicks: null,
+      hasAdjustableWing: false, wingAngle: null,
+    },
+  }
+}
+
 export function useAppState() {
   const [state, setState] = useState<AppState>(() => {
     const saved = load<Partial<AppState>>('state', {})
