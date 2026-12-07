@@ -202,20 +202,45 @@ function Wing({ u, angleDeg, accent }: { u: ReturnType<typeof toUnits>; angleDeg
 }
 
 /** A real glTF car model, centered, dropped on the floor, and uniform-scaled
- *  so its longest horizontal axis matches the car's real length. */
-function RealCar({ url, lengthUnits, dragging }: { url: string; lengthUnits: number; dragging: MutableRefObject<boolean> }) {
-  const { scene } = useGLTF(url)
+ *  so its longest horizontal axis matches the car's real length. The body
+ *  panels are repainted in the car's accent so every car feels bespoke. */
+function RealCar({ url, lengthUnits, accent, dragging }: { url: string; lengthUnits: number; accent: string; dragging: MutableRefObject<boolean> }) {
+  // The model is DRACO-compressed; point the decoder at our locally bundled
+  // copy (public/draco/) so it loads offline instead of from a Google CDN.
+  const { scene } = useGLTF(url, `${import.meta.env.BASE_URL}draco/`)
   const group = useRef<THREE.Group>(null)
   const fitted = useMemo(() => {
     const obj = scene.clone(true)
-    // Some sample models ship with a decorative base (e.g. the ToyCar's red
-    // display cloth). Drop anything that isn't the car body or its glass.
+    const paint = new THREE.Color(accent)
+    // Drop any decorative base/stand/cloth some sample models ship with.
     const drop: THREE.Object3D[] = []
     obj.traverse((o) => {
-      if (/fabric|cloth|stand|base|ground|floor|plane/i.test(o.name)) drop.push(o)
-      if ((o as THREE.Mesh).isMesh) {
-        o.castShadow = true
-        o.receiveShadow = true
+      if (/fabric|cloth|stand|base|ground|floor|plane/i.test(o.name)) {
+        drop.push(o)
+        return
+      }
+      const mesh = o as THREE.Mesh
+      if (mesh.isMesh) {
+        mesh.castShadow = true
+        mesh.receiveShadow = true
+        // Repaint the body shell in the car's accent (clone the material so the
+        // cached glTF isn't mutated). IMPORTANT: preserve single-vs-array
+        // material shape — wrapping a single material in a length-1 array makes
+        // three.js render nothing unless the geometry has matching groups.
+        const recolor = (m: THREE.Material) => {
+          const std = m as THREE.MeshStandardMaterial
+          const name = `${std?.name ?? ''} ${o.name}`.toLowerCase()
+          if (/body|paint|_0098|yellow_trim/.test(name) && !/glass|light|carbon|chrome|interior|tire|rim|brake/.test(name)) {
+            const c = std.clone()
+            c.color = paint.clone()
+            c.metalness = 0.6
+            c.roughness = 0.32
+            c.envMapIntensity = 1.5
+            return c
+          }
+          return m
+        }
+        mesh.material = Array.isArray(mesh.material) ? mesh.material.map(recolor) : recolor(mesh.material)
       }
     })
     drop.forEach((o) => o.parent?.remove(o))
@@ -228,7 +253,7 @@ function RealCar({ url, lengthUnits, dragging }: { url: string; lengthUnits: num
     obj.position.set(-center.x, -box.min.y, -center.z)
     const horiz = Math.max(size.x, size.z) || 1
     return { obj, scale: lengthUnits / horiz }
-  }, [scene, lengthUnits])
+  }, [scene, lengthUnits, accent])
 
   useFrame((_, delta) => {
     if (group.current && !dragging.current) group.current.rotation.y += delta * 0.2
@@ -236,7 +261,8 @@ function RealCar({ url, lengthUnits, dragging }: { url: string; lengthUnits: num
 
   return (
     <group ref={group}>
-      <group scale={fitted.scale}>
+      {/* Present a front three-quarter by default; drag/auto-rotate take over. */}
+      <group scale={fitted.scale} rotation={[0, Math.PI * 0.8, 0]}>
         <primitive object={fitted.obj} />
       </group>
     </group>
@@ -353,7 +379,7 @@ export default function Scene(props: Car3DProps) {
       </Environment>
 
       <Suspense fallback={null}>
-        {props.modelUrl ? <RealCar url={props.modelUrl} lengthUnits={u.length} dragging={dragging} /> : <CarRig props={props} dragging={dragging} />}
+        {props.modelUrl ? <RealCar url={props.modelUrl} lengthUnits={u.length} accent={accentHex} dragging={dragging} /> : <CarRig props={props} dragging={dragging} />}
       </Suspense>
 
       <OrbitControls

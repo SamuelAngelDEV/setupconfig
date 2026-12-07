@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Button } from '../components/ui'
 import { ParticleField } from '../components/ParticleField'
+import { Magnetic } from '../components/interactions'
 
 const SLIDES = [
   { icon: '🏁', title: 'Your dry setup, saved once', text: 'Add your car and the setup you normally run in the dry: tire pressures, and any camber, sway bar, shock or wing settings you can adjust.' },
@@ -36,7 +37,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       </div>
       <div className="relative z-10 flex gap-3">
         {i > 0 ? <Button kind="secondary" onClick={() => setI(i - 1)}>Back</Button> : <Button kind="ghost" onClick={onDone}>Skip</Button>}
-        <Button className="flex-1" onClick={() => (last ? onDone() : setI(i + 1))}>{last ? 'Add your car' : 'Next'}</Button>
+        <Button className="flex-1" onClick={() => (last ? onDone() : setI(i + 1))}><Magnetic strength={0.4}>{last ? 'Add your car' : 'Next'}</Magnetic></Button>
       </div>
     </section>
   )

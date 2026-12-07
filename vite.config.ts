@@ -35,7 +35,7 @@ export default defineConfig({
       },
       workbox: {
         // Precache the whole app shell (incl. the 3D car model) so it runs with WiFi off.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,glb}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,glb,wasm}'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: 'index.html',
         runtimeCaching: [

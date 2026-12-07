@@ -9,9 +9,10 @@ import type { Car3DProps } from './scene'
 
 const Scene = lazy(() => import('./scene'))
 
-// A real, CC0 glTF car model (Khronos "ToyCar", public domain), auto-fitted to
-// each car's real length. Served from /models and cached for offline use.
-const MODEL_URL = `${import.meta.env.BASE_URL}models/toycar.glb`
+// A real, detailed glTF sports-car model (Ferrari 458 Italia by vicent091036,
+// via the three.js examples), auto-fitted to each car's real length and
+// repainted in the car's accent. Served from /models and cached for offline use.
+const MODEL_URL = `${import.meta.env.BASE_URL}models/ferrari.glb`
 
 const deg = (n: number | null | undefined) => {
   if (n === null || n === undefined) return '—'
