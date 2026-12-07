@@ -1,7 +1,8 @@
 // Screen 3: Setup results. Runs the rules engine and shows one card per area.
 
 import { useMemo, useState } from 'react'
-import { computeSetup } from '../engine/rules'
+import { computeSetup, heavyCamberRange } from '../engine/rules'
+import { Car3D } from '../components/car3d/Car3D'
 import { carDisplayName } from '../data/cars'
 import { SETUP_SOURCES } from '../data/sources'
 import { emptyBaseline, type AppState } from '../lib/state'
@@ -50,6 +51,29 @@ export function Setup({ state, condition, go }: { state: AppState; condition: Co
   const wet = condition !== 'dry'
   const when = `${s.start.slice(5, 10).replace('-', '/')} ${hourLabel(s.start)}${s.start.slice(14, 16) !== '00' ? `:${s.start.slice(14, 16)}` : ''} · ${s.minutes} min`
 
+  // The 3D car shows the RECOMMENDED setup for the condition, so the advice is
+  // visible: less negative camber in heavy rain, wing up when wet, a touch of
+  // rake from the softened suspension. Midpoint of the camber range is used.
+  const recCamber = (base: number | null): number | null => {
+    if (base === null) return null
+    if (condition === 'heavy') {
+      const r = heavyCamberRange(base)
+      return r ? (r.lo + r.hi) / 2 : base
+    }
+    return base
+  }
+  const telemetry = {
+    frontCamber: baseline.adjustableSuspension ? recCamber(baseline.frontCamber) : null,
+    rearCamber: baseline.adjustableSuspension ? recCamber(baseline.rearCamber) : null,
+    hasWing: baseline.hasAdjustableWing,
+    wingAngle: baseline.hasAdjustableWing
+      ? wet
+        ? Math.min((baseline.wingAngle ?? 4) + (condition === 'heavy' ? 8 : 5), 22)
+        : baseline.wingAngle ?? 4
+      : null,
+    softened: wet && baseline.adjustableSuspension,
+  }
+
   return (
     <Screen title="Setup" subtitle={<span>{carDisplayName(car)}</span>}>
       <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -58,6 +82,15 @@ export function Setup({ state, condition, go }: { state: AppState; condition: Co
         </span>
         <span className="text-sm text-muted">{s.trackName ?? 'No track picked'}</span>
         <span className="num text-sm text-muted">· {when}</span>
+      </div>
+
+      <div className="mb-4">
+        <Car3D car={car} condition={condition} telemetry={telemetry} wet={wet} height={300} />
+        <p className="mt-1 text-center text-xs text-muted">
+          {wet
+            ? 'Showing the recommended wet setup: less camber, wing up, softer suspension.'
+            : 'Showing your dry baseline. Drag to rotate.'}
+        </p>
       </div>
 
       {result.warnings.map((w) => (

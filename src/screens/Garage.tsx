@@ -6,7 +6,8 @@ import { emptyBaseline, type AppState } from '../lib/state'
 import { getMakes, getModels } from '../lib/vpic'
 import { toNumber } from '../lib/parse'
 import { validateBaseline } from '../lib/validate'
-import { CarDiagram, WeightBar } from '../components/CarDiagram'
+import { WeightBar } from '../components/CarDiagram'
+import { Car3D } from '../components/car3d/Car3D'
 import { Button, Empty, Field, Panel, Screen, Segmented, Select, Toggle } from '../components/ui'
 import { TIRE_TYPE_LABELS, type Baseline, type CarSpec, type Drivetrain, type SpecField, type TireType } from '../types'
 
@@ -303,7 +304,7 @@ function CarDetail({ car, state, update, onBack, onEditBaseline }: { car: CarSpe
 
       <Panel className="mb-4">
         <h2 className="mb-2 text-sm font-bold tracking-wider text-muted">SPEC SHEET</h2>
-        <CarDiagram car={car} />
+        <Car3D car={car} showDimensions height={320} />
         <div className="mt-2">
           {([['Length', 'lengthIn'], ['Width', 'widthIn'], ['Height', 'heightIn'], ['Wheelbase', 'wheelbaseIn'], ['Front track', 'frontTrackIn'], ['Rear track', 'rearTrackIn']] as const).map(([label, k]) => (
             <SpecRow key={k} label={label} value={withUnit(car[k], 'in')} car={car} field={k} />
