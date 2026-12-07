@@ -67,6 +67,11 @@ export function About() {
             Make and model lists from the <a href="https://vpic.nhtsa.dot.gov/api/" target="_blank" rel="noreferrer" className="underline">NHTSA vPIC API</a> (U.S. Department of Transportation).
           </li>
           <li>Car specs from each manufacturer's published spec sheets. Every number links to its source; "—" means not verified.</li>
+          <li>
+            3D car model: "Ferrari 458 Italia" by{' '}
+            <a href="https://sketchfab.com/vicent091036" target="_blank" rel="noreferrer" className="underline">vicent091036</a>
+            {' '}(via the <a href="https://github.com/mrdoob/three.js" target="_blank" rel="noreferrer" className="underline">three.js</a> examples), shown for illustration and auto-scaled to each car's real dimensions.
+          </li>
         </ul>
       </Panel>
 

@@ -10,6 +10,8 @@ import { Today, useMinuteTick, type WeatherStatus } from './screens/Today'
 import { Setup } from './screens/Setup'
 import { About } from './screens/About'
 import { Onboarding } from './screens/Onboarding'
+import { ParticleField } from './components/ParticleField'
+import { ScrollProgress } from './components/interactions'
 
 type Tab = 'garage' | 'today' | 'setup' | 'about'
 
@@ -105,34 +107,47 @@ export default function App() {
       </main>
 
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-        <ul className="mx-auto grid max-w-md grid-cols-4">
-          {TABS.map((t) => {
-            const on = tab === t.id
-            return (
-              <li key={t.id}>
-                <button
-                  type="button"
-                  onClick={() => { if (t.id === 'garage') setGarageStart(undefined); go(t.id) }}
-                  aria-current={on ? 'page' : undefined}
-                  className={`flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs font-semibold ${on ? 'text-accent' : 'text-muted hover:text-ink'}`}
-                >
-                  <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d={t.icon} />
-                  </svg>
-                  {t.label}
-                  {/* Underline as a second, non-color cue for the active tab. */}
-                  <span className={`h-0.5 w-6 rounded ${on ? 'bg-accent' : 'bg-transparent'}`} aria-hidden />
-                </button>
-              </li>
-            )
-          })}
-        </ul>
+        <div className="relative mx-auto max-w-md">
+          {/* A single indicator that glides to the active tab. */}
+          <div className="pointer-events-none absolute left-0 top-0 h-0.5 w-1/4 px-6 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ transform: `translateX(${TABS.findIndex((t) => t.id === tab) * 100}%)` }} aria-hidden>
+            <span className="block h-full w-full rounded-full bg-accent shadow-[0_0_12px_var(--color-accent)]" />
+          </div>
+          <ul className="grid grid-cols-4">
+            {TABS.map((t) => {
+              const on = tab === t.id
+              return (
+                <li key={t.id}>
+                  <button
+                    type="button"
+                    onClick={() => { if (t.id === 'garage') setGarageStart(undefined); go(t.id) }}
+                    aria-current={on ? 'page' : undefined}
+                    className={`press flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors ${on ? 'text-accent' : 'text-muted hover:text-ink'}`}
+                  >
+                    <svg viewBox="0 0 24 24" className={`h-6 w-6 transition-transform duration-300 ${on ? '-translate-y-0.5 scale-110' : ''}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d={t.icon} />
+                    </svg>
+                    {t.label}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
       </nav>
     </Shell>
   )
 }
 
-/** Centered phone-width column. */
+/** Centered phone-width column, over a faint interactive field backdrop. */
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto min-h-dvh max-w-md bg-bg sm:border-x sm:border-line">{children}</div>
+  return (
+    <div className="relative mx-auto min-h-dvh max-w-md bg-bg sm:border-x sm:border-line">
+      <ScrollProgress />
+      <div className="relative z-10">{children}</div>
+      {/* Ambient field — subtle under the app, behind all content. */}
+      <div className="pointer-events-none fixed inset-0 z-0 mx-auto max-w-md opacity-[0.35]" aria-hidden>
+        <ParticleField density={32} />
+      </div>
+    </div>
+  )
 }
