@@ -10,6 +10,7 @@ import { Today, useMinuteTick, type WeatherStatus } from './screens/Today'
 import { Setup } from './screens/Setup'
 import { About } from './screens/About'
 import { Onboarding } from './screens/Onboarding'
+import { ParticleField } from './components/ParticleField'
 
 type Tab = 'garage' | 'today' | 'setup' | 'about'
 
@@ -132,7 +133,15 @@ export default function App() {
   )
 }
 
-/** Centered phone-width column. */
+/** Centered phone-width column, over a faint interactive field backdrop. */
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto min-h-dvh max-w-md bg-bg sm:border-x sm:border-line">{children}</div>
+  return (
+    <div className="relative mx-auto min-h-dvh max-w-md bg-bg sm:border-x sm:border-line">
+      <div className="relative z-10">{children}</div>
+      {/* Ambient field — subtle under the app, behind all content. */}
+      <div className="pointer-events-none fixed inset-0 z-0 mx-auto max-w-md opacity-[0.35]" aria-hidden>
+        <ParticleField density={32} />
+      </div>
+    </div>
+  )
 }

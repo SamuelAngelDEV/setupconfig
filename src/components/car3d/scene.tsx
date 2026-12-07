@@ -7,7 +7,8 @@
 
 import { Suspense, useMemo, useRef, type MutableRefObject } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { ContactShadows, Grid, OrbitControls, Sparkles, useGLTF } from '@react-three/drei'
+import { ContactShadows, Environment, Grid, Lightformer, MeshReflectorMaterial, OrbitControls, Sparkles, useGLTF } from '@react-three/drei'
+import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import type { Condition } from '../../types'
 
@@ -242,6 +243,42 @@ function RealCar({ url, lengthUnits, dragging }: { url: string; lengthUnits: num
   )
 }
 
+/** Falling rain streaks for wet mode. A points cloud that recycles drops. */
+function Rain({ area, top }: { area: number; top: number }) {
+  const ref = useRef<THREE.Points>(null)
+  const count = 420
+  const geo = useMemo(() => {
+    const pos = new Float32Array(count * 3)
+    for (let i = 0; i < count; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * area
+      pos[i * 3 + 1] = Math.random() * top
+      pos[i * 3 + 2] = (Math.random() - 0.5) * area
+    }
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+    return g
+  }, [area, top])
+  const speed = useMemo(() => Float32Array.from({ length: count }, () => 6 + Math.random() * 6), [])
+  useFrame((_, delta) => {
+    const p = geo.attributes.position as THREE.BufferAttribute
+    const arr = p.array as Float32Array
+    for (let i = 0; i < count; i++) {
+      arr[i * 3 + 1] -= speed[i] * delta
+      if (arr[i * 3 + 1] < 0) {
+        arr[i * 3 + 1] = top
+        arr[i * 3] = (Math.random() - 0.5) * area
+        arr[i * 3 + 2] = (Math.random() - 0.5) * area
+      }
+    }
+    p.needsUpdate = true
+  })
+  return (
+    <points ref={ref} geometry={geo}>
+      <pointsMaterial color="#aed4ff" size={area * 0.004} transparent opacity={0.55} sizeAttenuation depthWrite={false} />
+    </points>
+  )
+}
+
 function CarRig({ props, dragging }: { props: Car3DProps; dragging: MutableRefObject<boolean> }) {
   const u = toUnits(props.dims)
   const group = useRef<THREE.Group>(null)
@@ -282,6 +319,7 @@ export default function Scene(props: Car3DProps) {
   const floor = wet ? '#0c1826' : '#0b0d10'
   const gridColor = wet ? '#2b6da3' : '#2a2f38'
   const keyColor = wet ? '#9fd0ff' : '#ffd9c7'
+  const accentHex = props.accent ?? '#ff5a1f'
 
   return (
     <Canvas
@@ -294,16 +332,25 @@ export default function Scene(props: Car3DProps) {
       <color attach="background" args={[floor]} />
       <fog attach="fog" args={[floor, u.length * 2.2, u.length * 5]} />
 
-      <ambientLight intensity={wet ? 0.5 : 0.6} />
+      <ambientLight intensity={wet ? 0.35 : 0.45} />
       <directionalLight
         position={[u.length, u.length * 1.6, u.length * 0.8]}
-        intensity={2.1}
+        intensity={wet ? 1.6 : 2.0}
         color={keyColor}
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0004}
       />
-      <directionalLight position={[-u.length, u.length * 0.8, -u.length]} intensity={0.7} color={wet ? '#3ba3ff' : '#ffffff'} />
-      <pointLight position={[0, u.height * 3, 0]} intensity={0.4} />
+      <directionalLight position={[-u.length, u.length * 0.8, -u.length]} intensity={0.6} color={wet ? '#3ba3ff' : '#ffffff'} />
+      <spotLight position={[0, u.height * 4, u.length * 0.2]} angle={0.5} penumbra={1} intensity={wet ? 1.0 : 0.7} color={accentHex} distance={u.length * 8} />
+
+      {/* Procedural studio environment → real reflections on the car paint (offline, baked once). */}
+      <Environment resolution={256} frames={1}>
+        <color attach="background" args={['#05070a']} />
+        <Lightformer form="rect" intensity={wet ? 2 : 3} position={[0, u.length, u.length]} scale={[u.length * 2, u.length, 1]} color={keyColor} />
+        <Lightformer form="rect" intensity={1.2} position={[u.length, u.length * 0.6, -u.length]} scale={[u.length, u.length, 1]} color="#ffffff" />
+        <Lightformer form="ring" intensity={1.4} position={[-u.length, u.length * 0.5, u.length * 0.5]} scale={u.length} color={accentHex} />
+      </Environment>
 
       <Suspense fallback={null}>
         {props.modelUrl ? <RealCar url={props.modelUrl} lengthUnits={u.length} dragging={dragging} /> : <CarRig props={props} dragging={dragging} />}
@@ -320,25 +367,43 @@ export default function Scene(props: Car3DProps) {
         dampingFactor={0.08}
       />
 
-      <ContactShadows
-        position={[0, 0, 0]}
-        scale={u.length * 2.4}
-        blur={wet ? 1.2 : 2.4}
-        opacity={wet ? 0.8 : 0.5}
-        far={u.height * 2}
-      />
+      {/* Reflective showroom floor. */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
+        <planeGeometry args={[u.length * 12, u.length * 12]} />
+        <MeshReflectorMaterial
+          resolution={512}
+          mirror={wet ? 0.75 : 0.35}
+          mixStrength={wet ? 4 : 1.6}
+          blur={wet ? [200, 80] : [400, 120]}
+          roughness={wet ? 0.25 : 0.9}
+          depthScale={1}
+          minDepthThreshold={0.4}
+          maxDepthThreshold={1.2}
+          color={floor}
+          metalness={wet ? 0.6 : 0.3}
+        />
+      </mesh>
       <Grid
-        position={[0, 0.001, 0]}
+        position={[0, 0.002, 0]}
         args={[u.length * 8, u.length * 8]}
         cellSize={u.length * 0.25}
         cellColor={gridColor}
         sectionSize={u.length}
         sectionColor={wet ? '#3ba3ff' : '#3a414c'}
-        fadeDistance={u.length * 6}
-        fadeStrength={1.4}
+        fadeDistance={u.length * 5.5}
+        fadeStrength={1.6}
         infiniteGrid
       />
-      {wet && <Sparkles count={60} scale={[u.length * 3, u.height * 4, u.length * 3]} size={2} speed={0.5} color="#9fd0ff" opacity={0.5} />}
+
+      <ContactShadows position={[0, 0.003, 0]} scale={u.length * 2.4} blur={wet ? 1.4 : 2.4} opacity={wet ? 0.7 : 0.45} far={u.height * 2} />
+
+      {wet && <Sparkles count={50} scale={[u.length * 3, u.height * 4, u.length * 3]} size={2} speed={0.4} color="#9fd0ff" opacity={0.5} />}
+      {wet && <Rain area={u.length * 3.4} top={u.height * 5} />}
+
+      <EffectComposer enableNormalPass={false}>
+        <Bloom mipmapBlur intensity={wet ? 0.9 : 0.6} luminanceThreshold={0.7} luminanceSmoothing={0.3} />
+        <Vignette eskil={false} offset={0.28} darkness={0.72} />
+      </EffectComposer>
     </Canvas>
   )
 }

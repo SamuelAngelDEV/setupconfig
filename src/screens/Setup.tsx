@@ -100,8 +100,8 @@ export function Setup({ state, condition, go }: { state: AppState; condition: Co
         </div>
       ))}
 
-      <div className="space-y-3">
-        {result.cards.map((c) => <ResultCard key={c.id} card={c} wet={wet} go={go} />)}
+      <div className="reveal space-y-3">
+        {result.cards.map((c, i) => <ResultCard key={c.id} card={c} wet={wet} go={go} index={i} />)}
       </div>
 
       <Checklist result={result} />
@@ -111,9 +111,9 @@ export function Setup({ state, condition, go }: { state: AppState; condition: Co
   )
 }
 
-function ResultCard({ card, wet, go }: { card: SetupCard; wet: boolean; go: (t: Tab) => void }) {
+function ResultCard({ card, wet, go, index = 0 }: { card: SetupCard; wet: boolean; go: (t: Tab) => void; index?: number }) {
   return (
-    <article className={`rounded-2xl border bg-surface p-4 ${card.status === 'CHANGE' ? (wet ? 'border-wet/60' : 'border-accent/60') : 'border-line'}`} aria-labelledby={`card-${card.id}`}>
+    <article style={{ '--i': index } as React.CSSProperties} className={`lift rounded-2xl border bg-surface p-4 ${card.status === 'CHANGE' ? (wet ? 'border-wet/60' : 'border-accent/60') : 'border-line'}`} aria-labelledby={`card-${card.id}`}>
       <header className="mb-2 flex items-center justify-between gap-2">
         <h2 id={`card-${card.id}`} className="text-lg font-bold">{card.title}</h2>
         <StatusPill status={card.status} />

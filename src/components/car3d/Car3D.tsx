@@ -66,7 +66,7 @@ export function Car3D({
 
   return (
     <div
-      className="relative overflow-hidden rounded-2xl border border-line bg-bg"
+      className="sheen relative overflow-hidden rounded-2xl border border-line bg-bg"
       style={{ height }}
       role="img"
       aria-label="Interactive 3D view of the car. Drag to rotate."

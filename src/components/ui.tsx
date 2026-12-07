@@ -34,7 +34,7 @@ export function Button({ kind = 'primary', className = '', ...p }: React.ButtonH
     <button
       type="button"
       {...p}
-      className={`min-h-12 rounded-xl px-4 text-base transition disabled:cursor-not-allowed disabled:opacity-40 ${btnStyles[kind]} ${className}`}
+      className={`press min-h-12 rounded-xl px-4 text-base transition disabled:cursor-not-allowed disabled:opacity-40 ${btnStyles[kind]} ${className}`}
     />
   )
 }
